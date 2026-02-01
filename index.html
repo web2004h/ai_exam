@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار ومراجعة الذكاء الاصطناعي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --accent-color: #10b981;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+            --wrong-color: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Header Navigation */
+        header {
+            width: 100%;
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            padding: 1.5rem;
+            text-align: center;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        h1 {
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn.active, .nav-btn:hover {
+            background: white;
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        /* Container */
+        .container {
+            width: 90%;
+            max-width: 800px;
+            margin: 2rem auto;
+            flex: 1;
+        }
+
+        /* Sections Control */
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        .section.active-section {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Quiz Styles --- */
+        .quiz-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e5e7eb;
+            border-radius: 5px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            color: var(--secondary-color);
+        }
+
+        .question-text pre {
+            background: #2d2d2d;
+            color: #76d9e6;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: left;
+            direction: ltr;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #e5e7eb;
+            padding: 1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+            text-align: right;
+            position: relative;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            border-color: var(--primary-color);
+            background: #eff6ff;
+        }
+
+        .option-btn.correct {
+            background: #d1fae5;
+            border-color: var(--accent-color);
+            color: #065f46;
+        }
+
+        .option-btn.wrong {
+            background: #fee2e2;
+            border-color: var(--wrong-color);
+            color: #991b1b;
+        }
+
+        .score-box {
+            display: none;
+            text-align: center;
+        }
+
+        .score-number {
+            font-size: 3rem;
+            color: var(--primary-color);
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .restart-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        /* --- Flashcards Styles --- */
+        .flashcards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .flip-card {
+            background-color: transparent;
+            height: 250px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-radius: 15px;
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            border-radius: 15px;
+            flex-direction: column;
+        }
+
+        .flip-card-front {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border: 2px solid #e5e7eb;
+        }
+
+        .flip-card-back {
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            color: white;
+            transform: rotateY(180deg);
+        }
+        
+        .card-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            opacity: 0.7;
+        }
+        
+        .code-snippet {
+            background: rgba(0,0,0,0.1);
+            padding: 5px;
+            border-radius: 4px;
+            font-family: monospace;
+            direction: ltr;
+            display: inline-block;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>مراجعة الذكاء الاصطناعي (AI Summary)</h1>
+        <div class="nav-buttons">
+            <button class="nav-btn active" onclick="switchMode('quiz')">اختبار تفاعلي</button>
+            <button class="nav-btn" onclick="switchMode('flashcards')">بطاقات تعليمية</button>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <div id="quiz-section" class="section active-section">
+            <div class="quiz-card" id="quiz-box">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress"></div>
+                </div>
+                <div id="question-container">
+                    <h2 class="question-text" id="question">جاري تحميل السؤال...</h2>
+                    <div class="options-grid" id="options">
+                        </div>
+                </div>
+            </div>
+
+            <div class="quiz-card score-box" id="result-box">
+                <h2>نتيجة الاختبار</h2>
+                <div class="score-number" id="final-score">0 / 50</div>
+                <p id="score-message"></p>
+                <button class="restart-btn" onclick="startQuiz()">إعادة الاختبار</button>
+            </div>
+        </div>
+
+        <div id="flashcards-section" class="section">
+            <div class="flashcards-grid" id="flashcards-container">
+                </div>
+        </div>
+
+    </div>
+
+    <script>
+        // قاعدة بيانات الأسئلة (50 سؤال كما وردت)
+        const questionsData = [
+            { q: "ما هو الذكاء الاصطناعي؟", a: ["برمجة قواعد ثابتة", "محاكاة الذكاء البشري بواسطة الآلة", "تخزين البيانات فقط", "تصميم واجهات"], correct: "محاكاة الذكاء البشري بواسطة الآلة" },
+            { q: "أي مما يلي يُعد هدفًا رئيسيًا للذكاء الاصطناعي؟", a: ["زيادة سرعة الإنترنت", "تقليل الذاكرة", "اتخاذ قرارات ذكية", "إلغاء دور الإنسان"], correct: "اتخاذ قرارات ذكية" },
+            { q: "أي نوع من الذكاء الاصطناعي يُستخدم حاليًا؟", a: ["قوي", "عام", "ضيق", "بشري"], correct: "ضيق" },
+            { q: "أي مجال يستخدم الذكاء الاصطناعي في الأمن السيبراني؟", a: ["كشف الاختراقات", "الطباعة", "التصميم", "الألعاب فقط"], correct: "كشف الاختراقات" },
+            { q: "ما المقصود بتحليل السلوك؟", a: ["دراسة الأجهزة", "مراقبة المستخدم", "اكتشاف الأنماط غير الطبيعية", "حذف البيانات"], correct: "اكتشاف الأنماط غير الطبيعية" },
+            { q: "أي خوارزمية تُستخدم في الألعاب؟", a: ["KNN", "Minimax", "BFS", "DFS"], correct: "Minimax" },
+            { q: "التعلم الخاضع للإشراف يعتمد على:", a: ["بيانات بدون تسميات", "بيانات مع مخرجات معروفة", "بيانات عشوائية", "ألعاب"], correct: "بيانات مع مخرجات معروفة" },
+            { q: "التعلم غير الخاضع للإشراف يستخدم لـ:", a: ["التنبؤ الدقيق", "التجميع واكتشاف الأنماط", "الألعاب", "الصور فقط"], correct: "التجميع واكتشاف الأنماط" },
+            { q: "ما هو Reinforcement Learning؟", a: ["تعلم من البيانات", "تعلم من العقاب والمكافأة", "تعلم بدون بيانات", "تعلم ثابت"], correct: "تعلم من العقاب والمكافأة" },
+            { q: "أي مما يلي مثال على AI في الأمن؟", a: ["Antivirus التقليدي", "IDS ذكي", "Firewall ثابت", "Router"], correct: "IDS ذكي" },
+            { q: "ما فائدة الألعاب في الذكاء الاصطناعي؟", a: ["التسلية", "اختبار الذاكرة", "محاكاة اتخاذ القرار", "تحسين الصوت"], correct: "محاكاة اتخاذ القرار" },
+            { q: "ما هي Game Theory؟", a: ["نظرية الرسم", "نظرية اتخاذ القرار", "نظرية الشبكات", "نظرية البرمجة"], correct: "نظرية اتخاذ القرار" },
+            { q: "ما الهدف من Minimax؟", a: ["الفوز فقط", "تقليل الخسارة وتعظيم الفوز", "السرعة", "التخزين"], correct: "تقليل الخسارة وتعظيم الفوز" },
+            { q: "لماذا لا يخسر AI في XO؟", a: ["لأنه عشوائي", "لأنه يجرب كل الاحتمالات", "لأنه سريع", "لأنه ثابت"], correct: "لأنه يجرب كل الاحتمالات" },
+            { q: "ما المقصود بـ State في الألعاب؟", a: ["اللاعب", "اللوحة الحالية", "الووقت", "النتيجة"], correct: "اللوحة الحالية" },
+            { q: "ما هو Decision Tree؟", a: ["قاعدة بيانات", "نموذج قرار", "شبكة", "لعبة"], correct: "نموذج قرار" },
+            { q: "ما علاقة AI بالأخلاقيات؟", a: ["لا علاقة", "الخصوصية والمسؤولية", "البرمجة", "السرعة"], correct: "الخصوصية والمسؤولية" },
+            { q: "ما هو Overfitting؟", a: ["ضعف النموذج", "حفظ البيانات بدون تعميم", "خطأ برمجي", "بطء"], correct: "حفظ البيانات بدون تعميم" },
+            { q: "ما هو الهدف من تقييم النموذج؟", a: ["الحذف", "معرفة دقته", "إعادة التدريب", "التشفير"], correct: "معرفة دقته" },
+            { q: "أي لغة استخدمت في العملي؟", a: ["Java", "C++", "Python", "PHP"], correct: "Python" },
+            { q: "ما هي المصفوفة المستخدمة في XO؟", a: ["Tuple", "Dictionary", "List", "Set"], correct: "List" },
+            { q: "ما وظيفة التحقق من الفوز؟", a: ["طباعة اللوحة", "إنهاء اللعبة", "كشف الشروط", "إدخال المستخدم"], correct: "كشف الشروط" }, // تم تعديلها لتوافق الإجابة C مع السياق، لكن الإجابة C في النص الأصلي هي "كشف الشروط" أو "إنهاء اللعبة" بناء على النص، النص يقول C=كشف الشروط ولكن B=إنهاء اللعبة. في النص الأصلي السؤال 22 إجابته C. الخيار C هو كشف الشروط.
+            { q: "ما المقصود بـ Draw؟", a: ["فوز AI", "فوز اللاعب", "تعادل", "خطأ"], correct: "تعادل" },
+            { q: "ما فائدة تقسيم الكود لدوال؟", a: ["زيادة الحجم", "تنظيم الكود", "إبطاء التنفيذ", "حذف المتغيرات"], correct: "تنظيم الكود" },
+            { q: "أي مما يلي يمثل تهديدًا سيبرانيًا؟", a: ["Malware", "AI", "Game", "Python"], correct: "Malware" },
+            { q: "ما دور AI في كشف الاحتيال؟", a: ["الحذف", "التنبؤ بالسلوك المشبوه", "التخزين", "التصميم"], correct: "التنبؤ بالسلوك المشبوه" },
+            { q: "أي مما يلي مثال على سلوك غير طبيعي؟", a: ["تسجيل دخول متكرر", "دخول في وقت غير معتاد", "استخدام عادي", "خروج"], correct: "دخول في وقت غير معتاد" },
+            { q: "ما هو IDS؟", a: ["نظام كشف التسلل", "نظام تشغيل", "لغة", "مكتبة"], correct: "نظام كشف التسلل" },
+            { q: "ما أهمية الاختبارات في AI؟", a: ["لا أهمية", "قياس الأداء", "الحذف", "الرسم"], correct: "قياس الأداء" },
+            { q: "ما الهدف النهائي من AI في الأمن؟", a: ["الاستغناء عن البشر", "حماية الأنظمة", "اللعب", "الترفيه"], correct: "حماية الأنظمة" },
+            
+            // أسئلة الكود والعملي
+            { q: "ما وظيفة هذا السطر؟\n<pre>board = ['1','2','3'...]</pre>", a: ["تخزين اللاعبين", "تمثيل لوحة اللعبة", "حساب النتيجة", "طباعة"], correct: "تمثيل لوحة اللعبة" },
+            { q: "ما نوع المتغير board؟", a: ["int", "string", "list", "dict"], correct: "list" },
+            { q: "ما وظيفة isdigit()؟", a: ["تحويل رقم", "التحقق إن كان رقمًا", "طباعة", "جمع"], correct: "التحقق إن كان رقمًا" },
+            { q: "ماذا تفعل هذه الدالة؟\n<pre>def print_board():</pre>", a: ["إدخال بيانات", "طباعة اللوحة", "فحص الفوز", "حذف"], correct: "طباعة اللوحة" },
+            { q: "ما وظيفة input()؟", a: ["إخراج", "إدخال المستخدم", "شرط", "حلقة"], correct: "إدخال المستخدم" },
+            { q: "ما فائدة try/except؟", a: ["تسريع", "منع الأخطاء", "حذف الكود", "طباعة"], correct: "منع الأخطاء" },
+            { q: "ما نتيجة هذا الشرط؟\n<pre>if board[i].isdigit():</pre>", a: ["المكان متاح", "فاز اللاعب", "تعادل", "خروج"], correct: "المكان متاح" },
+            { q: "ما وظيفة الحلقة while؟", a: ["تنفيذ مرة واحدة", "تكرار التنفيذ", "شرط", "طباعة"], correct: "تكرار التنفيذ" },
+            { q: "ماذا تعني == ؟", a: ["إسناد", "مقارنة", "جمع", "حذف"], correct: "مقارنة" },
+            { q: "ما وظيفة return؟", a: ["طباعة", "إعادة قيمة", "إدخال", "حذف"], correct: "إعادة قيمة" },
+            { q: "ما نتيجة هذا السطر؟\n<pre>current_player = 'X'</pre>", a: ["إنهاء اللعبة", "تحديد اللاعب الحالي", "طباعة", "حذف"], correct: "تحديد اللاعب الحالي" },
+            { q: "ما وظيفة switch بين X و O؟", a: ["تحديد الدور", "إنهاء", "طباعة", "تخزين"], correct: "تحديد الدور" },
+            { q: "ما ناتج التعادل؟", a: ["فوز X", "فوز O", "لا يوجد فائز", "خطأ"], correct: "لا يوجد فائز" },
+            { q: "أين يُستخدم Minimax؟", a: ["قواعد بيانات", "الألعاب", "الشبكات", "التخزين"], correct: "الألعاب" },
+            { q: "ما الهدف من الدوال؟", a: ["تعقيد", "تنظيم", "حذف", "طباعة"], correct: "تنظيم" },
+            { q: "ما الذي يحدث عند اختيار مكان محجوز؟", a: ["استمرار", "رسالة خطأ", "فوز", "تعادل"], correct: "رسالة خطأ" },
+            { q: "ما علاقة هذا المشروع بالأمن السيبراني؟", a: ["لا علاقة", "محاكاة الهجوم والدفاع", "تصميم", "واجهات"], correct: "محاكاة الهجوم والدفاع" },
+            { q: "ما ناتج إدخال غير رقمي؟", a: ["فوز", "خطأ يتم معالجته", "تعادل", "خروج"], correct: "خطأ يتم معالجته" },
+            { q: "أي بيئة شُغّل فيها الكود؟", a: ["Web", "Console", "Mobile", "Cloud"], correct: "Console" },
+            { q: "ما الهدف التعليمي من اللعبة؟", a: ["التسلية فقط", "فهم اتخاذ القرار", "الرسم", "الصوت"], correct: "فهم اتخاذ القرار" }
+        ];
+
+        // --- متغيرات الاختبار ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let shuffledQuestions = [];
+
+        // --- دوال مساعدة ---
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function switchMode(mode) {
+            // تحديث الأزرار
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // تحديث الأقسام
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active-section'));
+            
+            if (mode === 'quiz') {
+                document.getElementById('quiz-section').classList.add('active-section');
+                startQuiz(); // إعادة بدء الاختبار عند الدخول
+            } else {
+                document.getElementById('flashcards-section').classList.add('active-section');
+                renderFlashcards();
+            }
+        }
+
+        // --- منطق الاختبار ---
+        function startQuiz() {
+            // إعادة ضبط المتغيرات
+            score = 0;
+            currentQuestionIndex = 0;
+            // نسخ الأسئلة وخلط ترتيبها
+            shuffledQuestions = JSON.parse(JSON.stringify(questionsData)); // Deep copy
+            // خلط الأسئلة
+            // shuffledQuestions = shuffleArray(shuffledQuestions); // يمكنك تفعيل هذا السطر إذا أردت خلط ترتيب الأسئلة نفسها، الطلب ركز على خلط الإجابات
+            
+            document.getElementById('quiz-box').style.display = 'block';
+            document.getElementById('result-box').style.display = 'none';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const currentQ = shuffledQuestions[currentQuestionIndex];
+            
+            // تحديث شريط التقدم
+            const progressPercent = ((currentQuestionIndex) / questionsData.length) * 100;
+            document.getElementById('progress').style.width = `${progressPercent}%`;
+
+            // عرض السؤال
+            document.getElementById('question').innerHTML = `${currentQuestionIndex + 1}. ${currentQ.q}`;
+
+            // خلط الإجابات
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            
+            // نقوم بنسخ الإجابات وخلطها
+            let answers = [...currentQ.a];
+            answers = shuffleArray(answers);
+
+            answers.forEach(ans => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = ans;
+                btn.onclick = () => checkAnswer(btn, ans, currentQ.correct);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(btn, selected, correct) {
+            // تعطيل جميع الأزرار لمنع النقر المتعدد
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(b => b.disabled = true);
+
+            if (selected === correct) {
+                btn.classList.add('correct');
+                score++;
+            } else {
+                btn.classList.add('wrong');
+                // تلوين الإجابة الصحيحة
+                buttons.forEach(b => {
+                    if (b.innerText === correct) b.classList.add('correct');
+                });
+            }
+
+            // الانتقال للسؤال التالي بعد ثانية ونصف
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < shuffledQuestions.length) {
+                    loadQuestion();
+                } else {
+                    showResult();
+                }
+            }, 1000);
+        }
+
+        function showResult() {
+            document.getElementById('quiz-box').style.display = 'none';
+            document.getElementById('result-box').style.display = 'block';
+            
+            const scoreEl = document.getElementById('final-score');
+            const msgEl = document.getElementById('score-message');
+            
+            scoreEl.innerText = `${score} / ${questionsData.length}`;
+            
+            const percentage = (score / questionsData.length) * 100;
+            if (percentage >= 90) msgEl.innerText = "ممتاز! مستوى خبير 🚀";
+            else if (percentage >= 75) msgEl.innerText = "جيد جداً! 👏";
+            else if (percentage >= 50) msgEl.innerText = "جيد، تحتاج للمزيد من المراجعة 👍";
+            else msgEl.innerText = "حاول مرة أخرى 💪";
+        }
+
+        // --- منطق البطاقات التعليمية ---
+        function renderFlashcards() {
+            const container = document.getElementById('flashcards-container');
+            if (container.children.length > 0) return; // تم الإنشاء مسبقاً
+
+            questionsData.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'flip-card';
+                card.innerHTML = `
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <span class="card-label">سؤال ${index + 1}</span>
+                            <h3>${item.q}</h3>
+                            <p style="margin-top:10px; color:#666; font-size:0.9rem">(انقر لقلب البطاقة)</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <span class="card-label">الإجابة</span>
+                            <h3>${item.correct}</h3>
+                        </div>
+                    </div>
+                `;
+                
+                card.onclick = function() {
+                    this.classList.toggle('flipped');
+                };
+                
+                container.appendChild(card);
+            });
+        }
+
+        // بدء التطبيق
+        window.onload = startQuiz;
+
+    </script>
+</body>
+</html>
